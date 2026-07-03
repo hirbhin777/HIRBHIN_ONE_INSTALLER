@@ -1,0 +1,19 @@
+{
+  "name": "Daily Report Flow",
+  "description": "Generates a comprehensive daily report of system status, priorities, and next actions",
+  "objective": "Create a daily report covering system health, active commands, pending approvals, and next best action",
+  "steps": [
+    {"action": "check_system_health", "module": "reliability"},
+    {"action": "get_command_stats", "module": "command_protocol"},
+    {"action": "get_pending_approvals", "module": "approvals"},
+    {"action": "get_module_health", "module": "module_registry"},
+    {"action": "generate_report", "module": "operations"},
+    {"action": "save_to_memory", "module": "operations"}
+  ],
+  "modules_used": ["reliability", "command_protocol", "approvals", "module_registry", "operations"],
+  "agents_used": [],
+  "permissions": ["read_system_status"],
+  "approvals_required": false,
+  "expected_output": "Markdown report with system status, priorities, and next actions",
+  "output_path": "reports/v20/daily_report.md"
+}

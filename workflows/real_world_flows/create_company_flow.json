@@ -1,0 +1,21 @@
+{
+  "name": "Create Company Flow",
+  "description": "Creates a new company with business model, finances, marketing, and operations plans",
+  "objective": "Create a complete company blueprint",
+  "input": {"company_description": "string", "target_market": "string"},
+  "steps": [
+    {"action": "validate_input", "module": "command_protocol"},
+    {"action": "create_business_model", "module": "company_factory"},
+    {"action": "create_financial_plan", "module": "finance"},
+    {"action": "create_marketing_plan", "module": "sales"},
+    {"action": "create_operations_plan", "module": "operations"},
+    {"action": "generate_landing_page", "module": "deployment"},
+    {"action": "create_project_files", "module": "operations"},
+    {"action": "save_to_memory", "module": "operations"}
+  ],
+  "modules_used": ["command_protocol", "company_factory", "finance", "sales", "operations", "deployment"],
+  "agents_used": [],
+  "permissions": ["create_files", "create_project"],
+  "approvals_required": false,
+  "expected_output": "Company blueprint with business model, finances, marketing, and operations plans"
+}

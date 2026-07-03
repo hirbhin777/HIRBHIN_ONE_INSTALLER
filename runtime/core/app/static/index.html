@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIRBHIN COMMAND CENTER OS V20</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0e17;--surface:#111827;--surface2:#1f2937;--border:#374151;--text:#e5e7eb;--text2:#9ca3af;--accent:#3b82f6;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--cyan:#06b6d4}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex}
+.sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);padding:16px 0;position:fixed;height:100vh;overflow-y:auto}
+.sidebar h2{padding:0 20px 16px;font-size:14px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.sidebar .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--text2);font-size:13px;transition:all 0.2s;border-left:3px solid transparent}
+.sidebar .nav-item:hover{background:var(--surface2);color:var(--text)}
+.sidebar .nav-item.active{background:var(--surface2);color:var(--accent);border-left-color:var(--accent)}
+.sidebar .nav-section{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text2);padding:16px 20px 6px;opacity:0.6}
+.main{margin-left:260px;padding:24px;flex:1;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:22px;font-weight:600}
+.header .status-badge{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500}
+.status-ok{background:rgba(16,185,129,0.15);color:var(--green)}
+.status-warn{background:rgba(245,158,11,0.15);color:var(--yellow)}
+.status-crit{background:rgba(239,68,68,0.15);color:var(--red)}
+.status-stop{background:rgba(239,68,68,0.3);color:var(--red);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);margin-bottom:12px}
+.card .value{font-size:28px;font-weight:700}
+.card .label{font-size:12px;color:var(--text2);margin-top:4px}
+.card .change{font-size:12px;margin-top:8px}
+.change.up{color:var(--green)}
+.change.down{color:var(--red)}
+.btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.2s}
+.btn-primary{background:var(--accent);color:white}
+.btn-primary:hover{background:#2563eb}
+.btn-danger{background:var(--red);color:white}
+.btn-danger:hover{background:#dc2626}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-emergency{background:var(--red);color:white;padding:14px 28px;font-size:16px;font-weight:700;border-radius:10px;animation:pulse 2s infinite}
+.table{width:100%;border-collapse:collapse}
+.table th{text-align:left;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);border-bottom:1px solid var(--border)}
+.table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(16,185,129,0.15);color:var(--green)}
+.badge-yellow{background:rgba(245,158,11,0.15);color:var(--yellow)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red)}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--accent)}
+.badge-purple{background:rgba(139,92,246,0.15);color:var(--purple)}
+.section{display:none}
+.section.active{display:block}
+.command-input{display:flex;gap:12px;margin-bottom:24px}
+.command-input input{flex:1;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none}
+.command-input input:focus{border-color:var(--accent)}
+.log-entry{padding:10px 14px;border-left:3px solid var(--border);margin-bottom:8px;font-size:13px;background:var(--surface2);border-radius:0 6px 6px 0}
+.log-entry.success{border-left-color:var(--green)}
+.log-entry.warning{border-left-color:var(--yellow)}
+.log-entry.error{border-left-color:var(--red)}
+.log-entry.info{border-left-color:var(--accent)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty-state h2{font-size:18px;margin-bottom:8px;color:var(--text)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;max-width:500px;width:90%}
+.modal h2{margin-bottom:16px}
+@media(max-width:1024px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.command-input{flex-direction:column}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <h2>Hirbhin OS V20</h2>
+  <div class="nav-section">Command</div>
+  <div class="nav-item active" data-section="overview">Dashboard</div>
+  <div class="nav-item" data-section="command-center">Command Center</div>
+  <div class="nav-item" data-section="chatgpt-bridge">ChatGPT Bridge</div>
+  <div class="nav-item" data-section="approvals">Approvals</div>
+  <div class="nav-section">Operations</div>
+  <div class="nav-item" data-section="operations">Operations</div>
+  <div class="nav-item" data-section="modules">Modules</div>
+  <div class="nav-item" data-section="agents">Agent Governance</div>
+  <div class="nav-item" data-section="connectors">Connectors</div>
+  <div class="nav-section">Business</div>
+  <div class="nav-item" data-section="company-factory">Company Factory</div>
+  <div class="nav-item" data-section="sales">Sales</div>
+  <div class="nav-item" data-section="finance">Finance</div>
+  <div class="nav-item" data-section="research">Research</div>
+  <div class="nav-section">System</div>
+  <div class="nav-item" data-section="reliability">Reliability</div>
+  <div class="nav-item" data-section="gateway">API Gateway</div>
+  <div class="nav-item" data-section="settings">Settings</div>
+  <div class="nav-item" data-section="emergency" style="color:var(--red)">Emergency Stop</div>
+</aside>
+
+<main class="main">
+  <!-- OVERVIEW -->
+  <div class="section active" id="overview">
+    <div class="header">
+      <h1>Command Center</h1>
+      <div>
+        <span id="system-status-badge" class="status-badge status-ok">Operational</span>
+        <span id="emergency-badge" class="status-badge status-stop" style="display:none">EMERGENCY STOP</span>
+      </div>
+    </div>
+    <div class="command-input">
+      <input type="text" id="cmd-input" placeholder="Enter command... (e.g., 'Create a campaign for Nutrijugoso')" onkeypress="if(event.key==='Enter')sendCommand()">
+      <button class="btn btn-primary" onclick="sendCommand()">Send</button>
+    </div>
+    <div class="grid grid-4" style="margin-bottom:20px">
+      <div class="card"><h3>Commands</h3><div class="value" id="stat-commands">0</div><div class="label">Total processed</div></div>
+      <div class="card"><h3>Pending Approvals</h3><div class="value" id="stat-approvals">0</div><div class="label">Awaiting review</div></div>
+      <div class="card"><h3>Modules</h3><div class="value" id="stat-modules">0</div><div class="label">Registered</div></div>
+      <div class="card"><h3>System</h3><div class="value status-ok" id="stat-health">OK</div><div class="label" id="stat-version">v20.0.0</div></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Recent Commands</h3>
+        <div id="recent-commands"><div class="empty-state">No commands yet</div></div>
+      </div>
+      <div class="card">
+        <h3>Pending Approvals</h3>
+        <div id="recent-approvals"><div class="empty-state">No pending approvals</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Next Best Action</h3>
+      <div id="next-action" style="font-size:15px;padding:8px 0">System operational - awaiting commands</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Alerts</h3>
+      <div id="alerts"><div class="empty-state">No alerts</div></div>
+    </div>
+  </div>
+
+  <!-- COMMAND CENTER -->
+  <div class="section" id="command-center">
+    <div class="header"><h1>Unified Command Center</h1></div>
+    <div class="command-input">
+      <input type="text" id="cmd-input-cc" placeholder="Enter command..." onkeypress="if(event.key==='Enter')sendCommandFrom('cmd-input-cc')">
+      <button class="btn btn-primary" onclick="sendCommandFrom('cmd-input-cc')">Send</button>
+    </div>
+    <div class="card"><h3>Command History</h3><div id="command-history"><div class="empty-state">No commands processed</div></div></div>
+  </div>
+
+  <!-- CHATGPT BRIDGE -->
+  <div class="section" id="chatgpt-bridge">
+    <div class="header"><h1>ChatGPT Remote Operator Bridge</h1><span class="badge badge-green">Active</span></div>
+    <div class="grid grid-3" style="margin-bottom:20px">
+      <div class="card"><h3>Status</h3><div class="value" id="bridge-status">Active</div><div class="label" id="bridge-endpoint">localhost:8010/chatgpt/command</div></div>
+      <div class="card"><h3>Commands</h3><div class="value" id="bridge-commands">0</div><div class="label">Received from ChatGPT</div></div>
+      <div class="card"><h3>Last Hour</h3><div class="value" id="bridge-hour">0</div><div class="label">Recent commands</div></div>
+    </div>
+    <div class="card"><h3>Bridge Logs</h3><div id="bridge-logs"><div class="empty-state">No bridge activity</div></div></div>
+  </div>
+
+  <!-- APPROVALS -->
+  <div class="section" id="approvals">
+    <div class="header"><h1>Approval Center</h1></div>
+    <div class="grid grid-3" style="margin-bottom:20px">
+      <div class="card"><h3>Pending</h3><div class="value" id="apr-pending">0</div></div>
+      <div class="card"><h3>Approved</h3><div class="value status-ok" id="apr-approved">0</div></div>
+      <div class="card"><h3>Rejected</h3><div class="value" id="apr-rejected">0</div></div>
+    </div>
+    <div class="card"><h3>Pending Approvals</h3><div id="apr-list"><div class="empty-state">No pending approvals</div></div></div>
+  </div>
+
+  <!-- OPERATIONS -->
+  <div class="section" id="operations">
+    <div class="header"><h1>Operations Center</h1></div>
+    <div class="grid grid-4">
+      <div class="card"><h3>Queue</h3><div class="value">0</div><div class="label">Tasks queued</div></div>
+      <div class="card"><h3>Active</h3><div class="value">0</div><div class="label">Running now</div></div>
+      <div class="card"><h3>Completed</h3><div class="value status-ok">0</div><div class="label">Today</div></div>
+      <div class="card"><h3>Failed</h3><div class="value">0</div><div class="label">Today</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Objectives</h3><div id="objectives-list"><div class="empty-state">No objectives created</div></div></div>
+  </div>
+
+  <!-- MODULES -->
+  <div class="section" id="modules">
+    <div class="header"><h1>Module Registry</h1></div>
+    <div class="card"><h3>All Modules</h3><div id="modules-list"><div class="empty-state">Loading modules...</div></div></div>
+  </div>
+
+  <!-- AGENTS -->
+  <div class="section" id="agents">
+    <div class="header"><h1>Agent Governance</h1></div>
+    <div class="card"><h3>Active Agents</h3><div class="empty-state">No agents configured. Use Command Protocol to create tasks.</div></div>
+  </div>
+
+  <!-- CONNECTORS -->
+  <div class="section" id="connectors">
+    <div class="header"><h1>Connector Marketplace</h1></div>
+    <div class="grid grid-3">
+      <div class="card"><h3>Ollama AI</h3><div class="value" style="font-size:16px">Port 11434</div><div class="label">Local LLM inference</div><div class="badge badge-blue" style="margin-top:8px">Available</div></div>
+      <div class="card"><h3>n8n</h3><div class="value" style="font-size:16px">Port 5678</div><div class="label">Workflow automation</div><div class="badge badge-blue" style="margin-top:8px">Available</div></div>
+      <div class="card"><h3>Open WebUI</h3><div class="value" style="font-size:16px">Port 3000</div><div class="label">Chat UI for Ollama</div><div class="badge badge-blue" style="margin-top:8px">Available</div></div>
+    </div>
+  </div>
+
+  <!-- COMPANY FACTORY -->
+  <div class="section" id="company-factory">
+    <div class="header"><h1>Company Factory</h1></div>
+    <div class="command-input">
+      <input type="text" id="company-input" placeholder="Describe your company idea..." onkeypress="if(event.key==='Enter')createCompany()">
+      <button class="btn btn-primary" onclick="createCompany()">Create</button>
+    </div>
+    <div class="card"><h3>Created Companies</h3><div id="companies-list"><div class="empty-state">No companies created yet</div></div></div>
+  </div>
+
+  <!-- SALES -->
+  <div class="section" id="sales"><div class="header"><h1>Sales Autopilot</h1></div><div class="card"><div class="empty-state"><h2>Sales Module</h2><p>Configure via Command Protocol. Send: "Create sales pipeline for [company]"</p></div></div></div>
+
+  <!-- FINANCE -->
+  <div class="section" id="finance"><div class="header"><h1>Finance Command Center</h1></div><div class="card"><div class="empty-state"><h2>Finance Module</h2><p>Configure via Command Protocol. Send: "Analyze finances for [company]"</p></div></div></div>
+
+  <!-- RESEARCH -->
+  <div class="section" id="research"><div class="header"><h1>Opportunity Intelligence</h1></div><div class="card"><div class="empty-state"><h2>Research Module</h2><p>Configure via Command Protocol. Send: "Research opportunities for [topic]"</p></div></div></div>
+
+  <!-- RELIABILITY -->
+  <div class="section" id="reliability">
+    <div class="header"><h1>Reliability Center</h1></div>
+    <div class="grid grid-3">
+      <div class="card"><h3>System Health</h3><div class="value status-ok">OK</div></div>
+      <div class="card"><h3>Issues Detected</h3><div class="value">0</div></div>
+      <div class="card"><h3>Self-Healing</h3><div class="value status-ok">Active</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Diagnostics</h3><button class="btn btn-outline" onclick="runDoctor()">Run Doctor</button><div id="doctor-result" style="margin-top:12px"></div></div>
+  </div>
+
+  <!-- GATEWAY -->
+  <div class="section" id="gateway">
+    <div class="header"><h1>API Gateway</h1></div>
+    <div class="grid grid-3">
+      <div class="card"><h3>Status</h3><div class="value status-ok">Active</div><div class="label">Local-only mode</div></div>
+      <div class="card"><h3>Requests</h3><div class="value" id="gw-requests">0</div><div class="label">Total</div></div>
+      <div class="card"><h3>Auth</h3><div class="value">Token</div><div class="label">Required</div></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="section" id="settings">
+    <div class="header"><h1>Settings</h1></div>
+    <div class="card"><h3>System Info</h3><div style="font-size:13px;line-height:2">
+      <div><strong>Version:</strong> 20.0.0</div>
+      <div><strong>API Port:</strong> 8010</div>
+      <div><strong>Local Only:</strong> Yes</div>
+      <div><strong>Auth:</strong> Token-based</div>
+      <div><strong>Emergency Stop:</strong> <span id="settings-emergency">Inactive</span></div>
+    </div></div>
+  </div>
+
+  <!-- EMERGENCY -->
+  <div class="section" id="emergency">
+    <div class="header"><h1 style="color:var(--red)">Emergency Stop</h1></div>
+    <div class="card" style="border-color:var(--red)">
+      <h3 style="color:var(--red)">Emergency Controls</h3>
+      <p style="margin:12px 0;color:var(--text2)">Activating emergency stop will pause ALL operations. Only manual reactivation will resume.</p>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button class="btn btn-emergency" onclick="activateEmergencyStop()">DETENER TODO</button>
+        <button class="btn btn-outline" onclick="deactivateEmergencyStop()">Resume Operations</button>
+      </div>
+      <div id="emergency-status" style="margin-top:16px"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2 id="modal-title">Command Result</h2>
+    <div id="modal-body"></div>
+    <div style="text-align:right;margin-top:16px"><button class="btn btn-primary" onclick="closeModal()">Close</button></div>
+  </div>
+</div>
+
+<script>
+const API='http://localhost:8010';
+let TOKEN='';
+
+// Init
+async function init(){
+  try{
+    const r=await fetch(API+'/api/health');
+    const d=await r.json();
+    if(d.emergency_stop)showEmergencyBadge(true);
+  }catch(e){console.log('API not reachable')}
+  loadOverview();
+}
+
+// Auth
+async function getToken(){
+  if(TOKEN)return TOKEN;
+  try{
+    const r=await fetch(API+'/api/doctor');
+    const d=await r.json();
+    // For dashboard, we'll use a demo approach
+    TOKEN='demo';
+  }catch(e){}
+  return TOKEN;
+}
+
+// Navigation
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    item.classList.add('active');
+    const sec=document.getElementById(item.dataset.section);
+    if(sec)sec.classList.add('active');
+    loadSectionData(item.dataset.section);
+  });
+});
+
+// API helpers
+async function apiGet(path){
+  try{
+    const r=await fetch(API+path);
+    return await r.json();
+  }catch(e){return null}
+}
+async function apiPost(path,body){
+  try{
+    const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify(body)});
+    return await r.json();
+  }catch(e){return null}
+}
+
+// Load overview
+async function loadOverview(){
+  const d=await apiGet('/api/dashboard/overview');
+  if(!d)return;
+  document.getElementById('stat-commands').textContent=d.total_commands||0;
+  document.getElementById('stat-approvals').textContent=d.pending_approvals||0;
+  document.getElementById('stat-modules').textContent=d.modules?.total||0;
+  document.getElementById('next-action').textContent=d.next_best_action||'System operational';
+  if(d.emergency_stop)showEmergencyBadge(true);
+  else showEmergencyBadge(false);
+
+  // Recent commands
+  const rc=d.recent_commands||[];
+  if(rc.length){
+    document.getElementById('recent-commands').innerHTML=rc.map(c=>`<div class="log-entry info"><strong>${c.source}</strong>: ${c.instruction?.substring(0,80)||'N/A'} <span class="badge badge-blue">${c.state||'received'}</span></div>`).join('');
+  }
+  // Alerts
+  const al=d.alerts||[];
+  if(al.length){
+    document.getElementById('alerts').innerHTML=al.map(a=>`<div class="log-entry ${a.level==='critical'?'error':'warning'}">${a.message}</div>`).join('');
+  }
+  // Pending approvals
+  const pa=d.recent_approvals||[];
+  if(pa.length){
+    document.getElementById('recent-approvals').innerHTML=pa.map(a=>`<div class="log-entry warning">${a.action?.substring(0,60)||'N/A'} <span class="badge badge-yellow">${a.status}</span></div>`).join('');
+  }
+}
+
+// Send command
+async function sendCommand(){
+  const input=document.getElementById('cmd-input');
+  const instruction=input.value.trim();
+  if(!instruction)return;
+  input.value='';
+
+  const result=await apiPost('/api/command',{instruction,source:'dashboard',mode:'supervised'});
+  if(result){
+    showModal('Command Received',`<p><strong>ID:</strong> ${result.command?.id||'N/A'}</p><p><strong>Intent:</strong> ${result.classification?.intent||'N/A'}</p><p><strong>Risk:</strong> ${result.classification?.risk_level||'N/A'}</p><p><strong>Target:</strong> ${result.classification?.target_module||'N/A'}</p><p><strong>Approval Required:</strong> ${result.classification?.requires_approval?'Yes':'No'}</p>`);
+    loadOverview();
+  }
+}
+async function sendCommandFrom(inputId){
+  const input=document.getElementById(inputId);
+  const instruction=input.value.trim();
+  if(!instruction)return;
+  input.value='';
+  const result=await apiPost('/api/command',{instruction,source:'dashboard',mode:'supervised'});
+  if(result){
+    showModal('Command Received',`<p><strong>ID:</strong> ${result.command?.id||'N/A'}</p><p><strong>Intent:</strong> ${result.classification?.intent||'N/A'}</p>`);
+    loadOverview();
+  }
+}
+
+// Create company
+async function createCompany(){
+  const input=document.getElementById('company-input');
+  const desc=input.value.trim();
+  if(!desc)return;
+  input.value='';
+  const result=await apiPost('/api/build',{objective:desc});
+  if(result){
+    showModal('Company Created',`<p><strong>Type:</strong> ${result.type||'N/A'}</p><p><strong>Slug:</strong> ${result.slug||'N/A'}</p><p><strong>Files:</strong> ${(result.files||[]).join(', ')}</p>`);
+  }
+}
+
+// Emergency stop
+async function activateEmergencyStop(){
+  const result=await apiPost('/api/emergency-stop',{reason:'Manual activation from dashboard'});
+  if(result){
+    showEmergencyBadge(true);
+    document.getElementById('emergency-status').innerHTML='<div class="log-entry error">EMERGENCY STOP ACTIVATED - All operations paused</div>';
+    document.getElementById('settings-emergency').textContent='ACTIVE';
+    loadOverview();
+  }
+}
+async function deactivateEmergencyStop(){
+  const result=await apiPost('/api/resume-after-emergency',{});
+  if(result){
+    showEmergencyBadge(false);
+    document.getElementById('emergency-status').innerHTML='<div class="log-entry success">Emergency stop deactivated - System operational</div>';
+    document.getElementById('settings-emergency').textContent='Inactive';
+    loadOverview();
+  }
+}
+function showEmergencyBadge(show){
+  document.getElementById('emergency-badge').style.display=show?'inline-block':'none';
+}
+
+// Doctor
+async function runDoctor(){
+  const d=await apiGet('/api/doctor');
+  if(d){
+    document.getElementById('doctor-result').innerHTML=`<div class="log-entry success">Status: ${d.status} | Version: ${d.version} | Modules: ${d.modules}</div>`;
+  }
+}
+
+// Load section data
+async function loadSectionData(section){
+  if(section==='command-center'){
+    const cmds=await apiGet('/api/command');
+    if(cmds&&cmds.length){
+      document.getElementById('command-history').innerHTML=cmds.map(c=>`<div class="log-entry ${c.state==='failed'?'error':c.state==='completed'?'success':'info'}"><strong>${c.source}</strong> | ${c.instruction?.substring(0,80)||'N/A'} | <span class="badge badge-blue">${c.state}</span> | <span class="badge badge-purple">${c.intent||'unclassified'}</span></div>`).join('');
+    }
+  }
+  if(section==='chatgpt-bridge'){
+    const s=await apiGet('/chatgpt/status');
+    if(s){
+      document.getElementById('bridge-status').textContent=s.status||'Unknown';
+      document.getElementById('bridge-commands').textContent=s.total_commands||0;
+      document.getElementById('bridge-hour').textContent=s.last_hour||0;
+    }
+    const logs=await apiGet('/chatgpt/logs');
+    if(logs&&logs.length){
+      document.getElementById('bridge-logs').innerHTML=logs.map(l=>`<div class="log-entry info">${l.type}: ${JSON.stringify(l.details||{}).substring(0,100)}</div>`).join('');
+    }
+  }
+  if(section==='approvals'){
+    const stats=await apiGet('/api/approvals/stats');
+    if(stats){
+      document.getElementById('apr-pending').textContent=stats.pending||0;
+      document.getElementById('apr-approved').textContent=stats.approved||0;
+      document.getElementById('apr-rejected').textContent=stats.rejected||0;
+    }
+    const pending=await apiGet('/api/approvals/pending');
+    if(pending&&pending.length){
+      document.getElementById('apr-list').innerHTML=pending.map(a=>`<div class="log-entry warning"><strong>${a.action?.substring(0,60)||'N/A'}</strong> | Risk: ${a.risk_level} | <button class="btn btn-primary" style="padding:4px 12px;margin-left:8px" onclick="approveApr('${a.id}')">Approve</button> <button class="btn btn-danger" style="padding:4px 12px" onclick="rejectApr('${a.id}')">Reject</button></div>`).join('');
+    }
+  }
+  if(section==='modules'){
+    const mods=await apiGet('/api/modules/health');
+    if(mods&&mods.length){
+      document.getElementById('modules-list').innerHTML=`<table class="table"><thead><tr><th>Module</th><th>State</th><th>Risk</th><th>Version</th></tr></thead><tbody>${mods.map(m=>`<tr><td>${m.name}</td><td><span class="badge badge-${m.state==='active'?'green':m.state==='partial'?'yellow':'blue'}">${m.state}</span></td><td>${m.risk}</td><td>${m.version}</td></tr>`).join('')}</tbody></table>`;
+    }
+  }
+  if(section==='gateway'){
+    const gw=await apiGet('/api/gateway/status');
+    if(gw)document.getElementById('gw-requests').textContent=gw.total_requests||0;
+  }
+}
+
+async function approveApr(id){
+  await apiPost('/api/approvals/'+id+'/approve',{decided_by:'user',notes:'Approved from dashboard'});
+  loadSectionData('approvals');
+  loadOverview();
+}
+async function rejectApr(id){
+  await apiPost('/api/approvals/'+id+'/reject',{decided_by:'user',notes:'Rejected from dashboard'});
+  loadSectionData('approvals');
+  loadOverview();
+}
+
+// Modal
+function showModal(title,body){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(){document.getElementById('modal').classList.remove('active')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+
+init();
+setInterval(loadOverview,30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+backups/
+data/
+__pycache__/
+*.pyc
+.git/
+.env
+runtime/data/

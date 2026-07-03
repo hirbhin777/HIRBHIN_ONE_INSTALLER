@@ -1,0 +1,53 @@
+name: hirbhin_one_phased
+
+services:
+  hirbhin-one:
+    build:
+      context: ./core/app
+    container_name: hirbhin-one-phased
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./data:/app/data
+      - ../docs:/app/docs
+      - ../templates:/app/templates
+    environment:
+      - HIRBHIN_ONE_DATA=/app/data
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    profiles: ["automation", "full"]
+    container_name: hirbhin-n8n-phased
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - TZ=America/Mexico_City
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai", "full"]
+    container_name: hirbhin-ollama-phased
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./data/ollama:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    profiles: ["ai", "full"]
+    container_name: hirbhin-openwebui-phased
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - ./data/openwebui:/app/backend/data
+    depends_on:
+      - ollama
+    restart: unless-stopped

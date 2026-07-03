@@ -1,0 +1,20 @@
+{
+  "name": "Create Content Campaign Flow",
+  "description": "Creates a multi-day content campaign with posts, messages, and schedule",
+  "objective": "Create a 7-day content campaign",
+  "input": {"campaign_name": "string", "days": 7, "platforms": ["instagram", "facebook"]},
+  "steps": [
+    {"action": "plan_campaign", "module": "sales"},
+    {"action": "create_content_calendar", "module": "sales"},
+    {"action": "generate_posts", "module": "sales"},
+    {"action": "create_messages", "module": "sales"},
+    {"action": "generate_assets", "module": "operations"},
+    {"action": "create_approval_request", "module": "approvals"},
+    {"action": "save_campaign_files", "module": "operations"}
+  ],
+  "modules_used": ["sales", "operations", "approvals"],
+  "agents_used": [],
+  "permissions": ["create_files"],
+  "approvals_required": true,
+  "expected_output": "Content campaign with daily posts, messages, and schedule"
+}

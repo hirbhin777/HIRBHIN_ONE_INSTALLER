@@ -1,0 +1,18 @@
+{
+  "name": "System Health Flow",
+  "description": "Comprehensive system health check and diagnostics",
+  "objective": "Run full system diagnostics and generate health report",
+  "steps": [
+    {"action": "check_api_health", "module": "reliability"},
+    {"action": "check_module_health", "module": "module_registry"},
+    {"action": "check_docker_status", "module": "reliability"},
+    {"action": "check_emergency_status", "module": "security"},
+    {"action": "check_disk_usage", "module": "reliability"},
+    {"action": "generate_health_report", "module": "reliability"}
+  ],
+  "modules_used": ["reliability", "module_registry", "security"],
+  "agents_used": [],
+  "permissions": ["read_system_status"],
+  "approvals_required": false,
+  "expected_output": "System health report with diagnostics and recommendations"
+}

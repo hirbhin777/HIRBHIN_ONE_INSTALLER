@@ -1,0 +1,16 @@
+{
+  "name": "Backup and Health Flow",
+  "description": "Creates backup and runs health check",
+  "objective": "Backup system and verify health",
+  "steps": [
+    {"action": "create_backup", "module": "operations"},
+    {"action": "verify_backup", "module": "operations"},
+    {"action": "run_health_check", "module": "reliability"},
+    {"action": "generate_report", "module": "operations"}
+  ],
+  "modules_used": ["operations", "reliability"],
+  "agents_used": [],
+  "permissions": ["create_backup", "read_system_status"],
+  "approvals_required": false,
+  "expected_output": "Backup confirmation and health report"
+}
